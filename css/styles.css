@@ -1,0 +1,613 @@
+/* =========================================================================
+   Scoundrel — theme, layout, components, animation, accessibility.
+   Mobile-first: base rules target small screens; min-width media queries
+   layer on larger-screen layout.
+   ========================================================================= */
+
+:root {
+  /* Palette — dark dungeon theme */
+  --bg: #14121a;
+  --bg-elevated: #1b1826;
+  --surface: #201c2c;
+  --surface-raised: #272238;
+  --border: #3a3450;
+  --border-soft: #2c2740;
+
+  --text: #f1eef9;
+  --text-muted: #a89fc2;
+  --text-faint: #756c92;
+
+  --accent: #e0b34d;
+  --accent-strong: #f5cf6b;
+
+  --danger: #e0556b;
+  --danger-strong: #ff7f92;
+  --heal: #4bc98a;
+  --weapon: #4fb0d6;
+  --monster: #c15a70;
+  --potion: #45a97c;
+  --focus: #7fd1ff;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.55);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --transition-fast: 120ms ease;
+  --transition-med: 220ms ease;
+  --transition-flip: 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------------
+   Reset & base
+   --------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: radial-gradient(ellipse at top, #1c1828 0%, var(--bg) 55%, #0d0c12 100%);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+h1, h2, h3, p, ul, ol {
+  margin: 0 0 0.6em 0;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--accent);
+  color: #1a1408;
+  padding: 0.5em 1em;
+  border-radius: 0 0 var(--radius-sm) 0;
+  z-index: 200;
+  font-weight: 600;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* Accessible focus ring everywhere, only when navigating via keyboard */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------------
+   Buttons
+   --------------------------------------------------------------------- */
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.55em 1em;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-raised);
+  border-color: var(--text-faint);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1408;
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn--warning {
+  background: rgba(224, 85, 107, 0.12);
+  border-color: var(--danger);
+  color: var(--danger-strong);
+}
+.btn--warning:hover:not(:disabled) {
+  background: rgba(224, 85, 107, 0.22);
+}
+
+.btn--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #1a0509;
+}
+.btn--danger:hover:not(:disabled) {
+  background: var(--danger-strong);
+}
+
+.btn--small {
+  font-size: 0.8rem;
+  padding: 0.35em 0.7em;
+}
+
+/* ---------------------------------------------------------------------
+   Header
+   --------------------------------------------------------------------- */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-soft);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.app-title {
+  font-size: 1.4rem;
+  margin: 0;
+  letter-spacing: 0.02em;
+  color: var(--accent-strong);
+}
+
+.app-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.app-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.app-footer {
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  margin-top: 1rem;
+}
+
+/* ---------------------------------------------------------------------
+   HUD
+   --------------------------------------------------------------------- */
+
+.hud {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  box-shadow: var(--shadow-1);
+}
+
+@media (min-width: 720px) {
+  .hud {
+    grid-template-columns: 1.4fr 1fr 0.7fr 0.9fr 1fr;
+    align-items: center;
+  }
+}
+
+.hud__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.hud__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.hud__value {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.hud__hint {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+.health-bar {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.health-bar__fill {
+  height: 100%;
+  width: 100%;
+  transition: width var(--transition-med), background var(--transition-med);
+  border-radius: inherit;
+}
+.health-bar__fill--ok { background: linear-gradient(90deg, var(--heal), #7fe3ac); }
+.health-bar__fill--warn { background: linear-gradient(90deg, var(--accent), var(--accent-strong)); }
+.health-bar__fill--crit { background: linear-gradient(90deg, var(--danger), var(--danger-strong)); }
+
+.weapon-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+.weapon-panel--armed {
+  border-color: var(--weapon);
+}
+.weapon-panel__card {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--weapon);
+  min-width: 2.4em;
+}
+.weapon-panel__meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.hud__piles {
+  flex-direction: row;
+  gap: 1rem;
+}
+.hud__pile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hud__avoid {
+  align-items: flex-start;
+}
+
+/* ---------------------------------------------------------------------
+   Room grid & cards
+   --------------------------------------------------------------------- */
+
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+.room-grid.is-busy {
+  pointer-events: none;
+}
+
+@media (min-width: 560px) {
+  .room-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.room-grid__slot {
+  aspect-ratio: 5 / 7;
+}
+.room-grid__slot--empty {
+  border: 1px dashed var(--border-soft);
+  border-radius: var(--radius-lg);
+  opacity: 0.4;
+}
+
+.room-instructions {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.card {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  perspective: 1000px;
+  border-radius: var(--radius-lg);
+}
+.card:disabled {
+  cursor: default;
+}
+
+.card__inner {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--transition-flip);
+  transform: rotateY(0deg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+.card.is-revealed .card__inner {
+  transform: rotateY(180deg);
+}
+
+.card__face {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--border);
+}
+
+.card__face--back {
+  background: #0c0a12 url('../assets/deck.jpg') center / cover no-repeat;
+  transform: rotateY(0deg);
+}
+
+.card__face--front {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, var(--surface-raised), var(--surface));
+  overflow: hidden;
+}
+
+.card__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card--monster .card__face--front { border-color: var(--monster); box-shadow: inset 0 0 0 1px rgba(193, 90, 112, 0.25); }
+.card--weapon .card__face--front { border-color: var(--weapon); box-shadow: inset 0 0 0 1px rgba(79, 176, 214, 0.25); }
+.card--potion .card__face--front { border-color: var(--potion); box-shadow: inset 0 0 0 1px rgba(69, 169, 124, 0.25); }
+
+.card--monster .card__rank, .card--monster .card__suit { color: var(--monster); }
+.card--weapon .card__rank, .card--weapon .card__suit { color: var(--weapon); }
+.card--potion .card__rank, .card--potion .card__suit { color: var(--potion); }
+
+.card__corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 800;
+  line-height: 1.05;
+  font-size: clamp(0.8rem, 3vw, 1.1rem);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 9, 15, 0.55);
+}
+.card__corner--tl { top: 0.4rem; left: 0.4rem; }
+.card__corner--br { bottom: 0.4rem; right: 0.4rem; transform: rotate(180deg); }
+
+.card__type {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  background: rgba(10, 9, 15, 0.55);
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+}
+.card:not(:disabled):hover .card__inner {
+  transform: rotateY(180deg) translateY(-4px);
+}
+.card:not(:disabled):active .card__inner {
+  transform: rotateY(180deg) scale(0.97);
+}
+.card.is-resolving .card__inner {
+  transform: rotateY(180deg) scale(1.06);
+  box-shadow: var(--shadow-2);
+}
+.card--pending .card__face--front {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+   Action log
+   --------------------------------------------------------------------- */
+
+.log-panel {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1rem;
+}
+
+.log-panel__title {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.log-entry {
+  padding: 0.35em 0.6em;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--border);
+  background: var(--bg-elevated);
+  animation: log-in var(--transition-med);
+}
+@keyframes log-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.log-entry--damage { border-left-color: var(--danger); }
+.log-entry--heal { border-left-color: var(--heal); }
+.log-entry--defeat { border-left-color: var(--weapon); }
+.log-entry--weapon { border-left-color: var(--weapon); }
+.log-entry--warning { border-left-color: var(--accent); }
+.log-entry--system { border-left-color: var(--text-faint); color: var(--text-muted); font-style: italic; }
+
+/* ---------------------------------------------------------------------
+   Debug panel
+   --------------------------------------------------------------------- */
+
+.debug-panel {
+  border: 1px dashed var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.debug-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.debug-deck-order {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding-left: 1.2rem;
+}
+
+/* ---------------------------------------------------------------------
+   Dialogs
+   --------------------------------------------------------------------- */
+
+dialog.dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  color: var(--text);
+  max-width: min(90vw, 480px);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-2);
+}
+dialog.dialog--wide {
+  max-width: min(90vw, 640px);
+}
+dialog.dialog::backdrop {
+  background: rgba(8, 7, 12, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+.dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.dialog__close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+.dialog__close:hover {
+  color: var(--text);
+}
+
+.dialog__body {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.dialog__body h3 {
+  color: var(--accent-strong);
+  font-size: 1rem;
+  margin-top: 1.1em;
+}
+.dialog__body a {
+  color: var(--focus);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+/* ---------------------------------------------------------------------
+   Reduced motion
+   --------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

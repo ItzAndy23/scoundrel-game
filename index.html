@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scoundrel — Solo Dungeon Card Game</title>
+<meta name="description" content="A polished, accessible browser port of Scoundrel, the solo dungeon-crawl card game played with a standard 52-card deck.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%9D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to game</a>
+
+<header class="app-header">
+  <h1 class="app-title"><span aria-hidden="true">🗝️</span> Scoundrel</h1>
+  <nav class="app-controls" aria-label="Game controls">
+    <button type="button" id="btn-help" class="btn btn--ghost">
+      <span aria-hidden="true">📜</span> Help / Rules
+    </button>
+    <button type="button" id="btn-new-game" class="btn btn--ghost">
+      <span aria-hidden="true">🆕</span> New Game
+    </button>
+    <button type="button" id="btn-restart" class="btn btn--ghost">
+      <span aria-hidden="true">↺</span> Restart
+    </button>
+  </nav>
+</header>
+
+<main id="main" class="app-main">
+
+  <!-- ============ HUD ============ -->
+  <section class="hud" aria-label="Status">
+    <div class="hud__item hud__health">
+      <span class="hud__label" id="health-label">Health</span>
+      <div class="health-bar" role="img" aria-labelledby="health-label" aria-describedby="health-value">
+        <div class="health-bar__fill" id="health-fill"></div>
+      </div>
+      <span class="hud__value" id="health-value">20 / 20</span>
+    </div>
+
+    <div class="hud__item hud__weapon">
+      <span class="hud__label">Weapon</span>
+      <div class="weapon-panel" id="weapon-panel">
+        <span class="weapon-panel__card" id="weapon-card" aria-hidden="true">—</span>
+        <span class="weapon-panel__meta" id="weapon-meta">No weapon equipped</span>
+      </div>
+    </div>
+
+    <div class="hud__item hud__turn">
+      <span class="hud__label">Room</span>
+      <span class="hud__value" id="turn-value">1</span>
+    </div>
+
+    <div class="hud__item hud__piles">
+      <div class="hud__pile">
+        <span class="hud__label">Deck</span>
+        <span class="hud__value" id="deck-count">40</span>
+      </div>
+      <div class="hud__pile">
+        <span class="hud__label">Discard</span>
+        <span class="hud__value" id="discard-count">0</span>
+      </div>
+    </div>
+
+    <div class="hud__item hud__avoid">
+      <button type="button" id="btn-avoid" class="btn btn--warning" aria-describedby="avoid-hint">
+        <span aria-hidden="true">🚪</span> Avoid Room
+      </button>
+      <span class="hud__hint" id="avoid-hint">Available</span>
+    </div>
+  </section>
+
+  <!-- ============ ROOM ============ -->
+  <section class="room" aria-label="Current room">
+    <h2 class="visually-hidden">Current room</h2>
+    <div class="room-grid" id="room-grid"><!-- card slots injected by JS --></div>
+    <p class="room-instructions" id="room-instructions">
+      Resolve 3 of these 4 cards, in any order. The card you leave behind carries into the next room.
+    </p>
+  </section>
+
+  <!-- ============ ACTION LOG ============ -->
+  <section class="log-panel" aria-label="Action log">
+    <h2 class="log-panel__title">Action Log</h2>
+    <ol class="log-list" id="log-list" role="log" aria-live="polite" aria-relevant="additions"></ol>
+  </section>
+
+  <!-- ============ DEBUG PANEL (hidden unless expanded) ============ -->
+  <details class="debug-panel" id="debug-panel">
+    <summary>Debug panel</summary>
+    <div class="debug-panel__body">
+      <p><strong>Seed:</strong> <code id="debug-seed">—</code></p>
+      <p><strong>Upcoming deck order</strong> (top → bottom, next few cards):</p>
+      <ol id="debug-deck-order" class="debug-deck-order"></ol>
+      <button type="button" id="btn-copy-state" class="btn btn--ghost btn--small">Copy full state JSON</button>
+    </div>
+  </details>
+
+  <footer class="app-footer">
+    <p>Scoundrel port · vanilla HTML/CSS/JS · no build step, no dependencies.</p>
+  </footer>
+</main>
+
+<!-- ============ MONSTER CHOICE DIALOG ============ -->
+<dialog id="choice-dialog" class="dialog" aria-labelledby="choice-title">
+  <h2 id="choice-title">Fight the monster</h2>
+  <p id="choice-description"></p>
+  <div class="dialog__actions">
+    <button type="button" id="btn-choice-bare" class="btn btn--danger"></button>
+    <button type="button" id="btn-choice-weapon" class="btn btn--primary"></button>
+  </div>
+</dialog>
+
+<!-- ============ HELP / RULES DIALOG ============ -->
+<dialog id="help-dialog" class="dialog dialog--wide" aria-labelledby="help-title">
+  <div class="dialog__header">
+    <h2 id="help-title">How to Play Scoundrel</h2>
+    <button type="button" class="dialog__close" id="btn-close-help" aria-label="Close help dialog">✕</button>
+  </div>
+  <div class="dialog__body">
+
+    <h3>Objective</h3>
+    <p>Clear the dungeon deck without letting your health drop to 0. Your score is your remaining
+      health if you win, or a negative score (the total value of monsters left un-fought) if you fall.</p>
+
+    <h3>The deck</h3>
+    <p>A standard 52-card deck is trimmed to 44 cards:</p>
+    <ul>
+      <li><strong>26 Monsters</strong> — every ♣ and ♠, ranks 2–14 (J=11, Q=12, K=13, A=14)</li>
+      <li><strong>9 Weapons</strong> — ♦ 2–10</li>
+      <li><strong>9 Potions</strong> — ♥ 2–10</li>
+    </ul>
+    <p>Red face cards, red aces, and jokers are removed. The deck is shuffled with the
+      <a href="https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle" target="_blank" rel="noopener">Fisher–Yates</a>
+      algorithm.</p>
+
+    <h3>Rooms</h3>
+    <p>Each room shows 4 cards. You either:</p>
+    <ul>
+      <li><strong>Avoid</strong> the room — all 4 cards go to the bottom of the deck, in order, and a new room
+        is drawn. You cannot avoid two rooms in a row, and you cannot avoid once you've already resolved a card
+        from the room.</li>
+      <li><strong>Face</strong> the room — resolve any 3 of the 4 cards, in whatever order you like. The 1 card
+        you leave behind carries over as the first card of the next room, which is then refilled to 4.</li>
+    </ul>
+    <p><em>Endgame exception:</em> once the deck runs dry, whatever is left in the room must be
+      fully resolved (no avoiding, no carrying over) — that's the last stretch of the dungeon.</p>
+
+    <h3>Resolving cards</h3>
+    <p><strong>♦ Weapon</strong> — equips immediately. Your old weapon and everything stacked on it are
+      discarded, and the new weapon starts fresh with no monsters defeated yet.</p>
+    <p><strong>♥ Potion</strong> — heals you by its value, capped at 20 HP. Only the <em>first</em> potion
+      resolved in a room has any effect — every additional potion that room is discarded for nothing.
+      <br><em>Example:</em> you resolve ♥8 then ♥5 in the same room. The ♥8 heals 8 HP; the ♥5 is wasted.</p>
+    <p><strong>♣/♠ Monster</strong> — fight it bare-handed (take full damage) or, if your weapon is eligible,
+      use your weapon (damage = monster value − weapon value, minimum 0). A monster your weapon defeats
+      (damage ≤ 0) stacks on the weapon and becomes its new "last defeated" value.</p>
+
+    <h3>The non-increasing weapon rule</h3>
+    <p>A weapon can only be swung at a monster whose value is <strong>less than or equal to</strong> the value
+      of the last monster it defeated. Once it's been "blooded" on a big monster, it can't step down to fight
+      something even bigger later — only equal or smaller.</p>
+    <p><em>Worked example:</em> you equip ♦6.</p>
+    <ol>
+      <li>Fight ♠5 with the weapon → 5 ≤ 6, damage is 0, defeated. Last defeated becomes <strong>5</strong>.</li>
+      <li>Now ♠8 appears. 8 &gt; 5, so the weapon is <strong>not eligible</strong> — you must fight bare-handed
+        for 8 damage (or find a new weapon).</li>
+      <li>Instead, ♠4 appears. 4 ≤ 5, eligible → damage 0, defeated. Last defeated steps down to
+        <strong>4</strong>. The threshold only ever holds steady or shrinks.</li>
+    </ol>
+    <p>The very first monster a fresh weapon fights has no threshold yet, so any monster is "eligible" —
+      but if the weapon's value is lower than the monster's, you still take the difference as damage and the
+      monster is <em>not</em> defeated (nothing stacks, the weapon stays fresh for next time).</p>
+
+    <h3>Winning &amp; losing</h3>
+    <ul>
+      <li><strong>Win</strong> — the deck and room are both empty. Score = remaining health.</li>
+      <li><strong>Lose</strong> — health reaches 0. Score = −(sum of monster values still in the deck and room).</li>
+    </ul>
+  </div>
+</dialog>
+
+<!-- ============ END OF GAME DIALOG ============ -->
+<dialog id="end-dialog" class="dialog" aria-labelledby="end-title">
+  <h2 id="end-title"></h2>
+  <p id="end-description"></p>
+  <div class="dialog__actions">
+    <button type="button" id="btn-end-new-game" class="btn btn--primary">New Game</button>
+  </div>
+</dialog>
+
+<script src="js/deck.js"></script>
+<script src="js/state.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
